@@ -9,7 +9,7 @@ public class AppleTree : MonoBehaviour
 
     public float speed = 1f;
 
-    public float leftAndRightEdge = 10f;
+    public float halfWidth = 1.125f; // half the width of the hose, so its edges stay on screen
 
     public float changeDirChance = 0.1f;
 
@@ -19,6 +19,20 @@ public class AppleTree : MonoBehaviour
     public float treeSpeedRampRate = 0.05f; // fractional speed increase per second
     public float gravityRampRate = 0.2f; // added downward gravity per second
 
+
+    private Vector3 startGravity;
+
+    void Awake()
+    {
+        startGravity = Physics.gravity;
+    }
+
+    // Gravity is shared by the whole game and survives a scene reload,
+    // so undo the difficulty ramp when this round ends
+    void OnDestroy()
+    {
+        Physics.gravity = startGravity;
+    }
 
     void Start()
     {
@@ -42,13 +56,14 @@ public class AppleTree : MonoBehaviour
 
         // Basic Movement
         Vector3 pos = transform.position;
-        pos.x += speed * Time.deltaTime;
+        float targetX = pos.x + speed * Time.deltaTime;
+        pos.x = PixelView.ClampX(targetX, halfWidth);
         transform.position = pos;
 
-        // Changing Direction
-        if (pos.x < -leftAndRightEdge){
+        // Changing Direction at the edges of the screen
+        if (targetX < pos.x){
             speed = Mathf.Abs(speed);
-        } else if (pos.x > leftAndRightEdge){
+        } else if (targetX > pos.x){
             speed = -Mathf.Abs(speed);
         }/*
         else if (Random.value < changeDirChance){
